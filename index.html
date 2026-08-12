@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Samuel McKinney — Street Dreamer | HVAC Revenue Simulator</title>
+<meta name="description" content="Plug in your numbers and see what your HVAC shop loses to missed after-hours calls, dead quotes, and unenrolled maintenance plans — in real time.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #101418;
+    --sub: #5b6470;
+    --line: #e3e7ec;
+    --accent: #0f6b52;
+    --accent-ink: #ffffff;
+    --accent-soft: #eef5f2;
+    --panel: #f7f9f8;
+    --warn: #b45309;
+    --warn-soft: #fdf3e3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  a { color: var(--accent); text-decoration: none; }
+
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; font-size: 16px; }
+  .brand .name { font-weight: 800; letter-spacing: -0.2px; }
+  .brand .co { color: var(--sub); font-size: 13.5px; font-weight: 500; }
+  .brand .dot { color: var(--accent); font-weight: 800; }
+  .nav { display: flex; align-items: center; gap: 26px; }
+  .nav a { color: var(--sub); font-size: 14px; font-weight: 600; }
+  .nav a:hover { color: var(--ink); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; text-decoration: none;
+    padding: 12px 22px; border-radius: 10px; cursor: pointer;
+    white-space: nowrap; border: 1px solid transparent;
+    transition: background .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-solid { background: var(--accent); color: var(--accent-ink); }
+  .btn-solid:hover { background: #0b5642; }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: #b9c0c9; }
+  .btn-sm { padding: 9px 16px; font-size: 13px; border-radius: 8px; }
+
+  .section { padding: 84px 0; }
+  .section.alt { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  h2 { font-size: 38px; line-height: 1.15; letter-spacing: -0.8px; font-weight: 800; margin-bottom: 14px; }
+  .lede { color: var(--sub); font-size: 17px; max-width: 640px; }
+
+  .hero { padding: 96px 0 72px; }
+  .hero .wrap { max-width: 860px; text-align: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid #d5e5df;
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 26px;
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .hero h1 { font-size: 46px; line-height: 1.1; letter-spacing: -1.2px; font-weight: 800; margin-bottom: 20px; }
+  .hero h1 .accent { color: var(--accent); }
+  .hero .sub { font-size: 17.5px; color: var(--sub); max-width: 620px; margin: 0 auto 32px; }
+
+  /* Simulator */
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 44px; align-items: start; }
+  .sim-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 32px; }
+  .sim-panel .h { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--sub); margin-bottom: 24px; }
+  .field { margin-bottom: 30px; }
+  .field:last-child { margin-bottom: 0; }
+  .field .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .field .label { font-size: 14.5px; font-weight: 700; }
+  .field .hint { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  .field .val { font-size: 18px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .field .val small { font-size: 12px; font-weight: 600; color: var(--sub); }
+  input[type="range"] {
+    width: 100%; height: 6px; -webkit-appearance: none; appearance: none;
+    background: #d8e2dd; border-radius: 999px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); border: 3px solid #fff;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.25);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); border: 3px solid #fff;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.25);
+  }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--sub); margin-top: 6px; }
+
+  .result-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; background: var(--bg); }
+  .result-card .k { font-size: 12.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--sub); }
+  .result-card .v { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); margin-top: 2px; }
+  .result-card.total { border-color: #cfe2da; background: var(--accent-soft); }
+  .result-card.total .k { color: var(--accent); }
+  .result-card.total .v { color: var(--accent); font-size: 32px; }
+  .result-note { font-size: 13px; color: var(--sub); margin-top: 14px; }
+  .recover { margin-top: 18px; background: var(--warn-soft); border: 1px solid #f2ddbc; border-radius: 12px; padding: 18px 20px; }
+  .recover .k { font-size: 12.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--warn); }
+  .recover .v { font-size: 28px; font-weight: 800; color: var(--warn); margin-top: 2px; }
+  .recover .d { font-size: 13px; color: #7c5a2d; margin-top: 6px; }
+  .disclaimer { font-size: 12px; color: var(--sub); margin-top: 14px; line-height: 1.5; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 26px; background: var(--bg); }
+  .step .num {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; margin-bottom: 16px;
+  }
+  .step .t { font-size: 16px; font-weight: 700; }
+  .step .d { color: var(--sub); font-size: 13.5px; margin-top: 8px; }
+
+  /* CTA */
+  .cta-band { text-align: center; padding: 72px 0; }
+  .cta-band h2 { margin-bottom: 8px; }
+  .cta-band p { color: var(--sub); font-size: 16px; max-width: 560px; margin: 0 auto 28px; }
+
+  .contact-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; margin-top: 40px; align-items: start; }
+  .contact-list { margin-top: 8px; }
+  .contact-list .line { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; }
+  .contact-list .line .k { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--sub); min-width: 84px; }
+  .contact-list .line .v { font-size: 16px; font-weight: 600; word-break: break-word; }
+  .contact-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 30px; text-align: center; }
+  .contact-card img { width: 140px; height: 140px; border-radius: 10px; border: 1px solid var(--line); }
+  .contact-card .cap { font-size: 13px; color: var(--sub); margin-top: 12px; }
+
+  .footer { border-top: 1px solid var(--line); padding: 30px 0; }
+  .footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--sub); }
+
+  @media (max-width: 900px) {
+    .sim-grid { grid-template-columns: 1fr; gap: 28px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 64px 0 48px; }
+    .hero h1 { font-size: 34px; }
+    .nav .hide-sm { display: none; }
+    h2 { font-size: 30px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 28px; }
+  }
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <div class="brand"><span class="name">Samuel McKinney</span><span class="dot">·</span><span class="co">Street Dreamer</span></div>
+    <nav class="nav">
+      <a class="hide-sm" href="#simulator">Simulator</a>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a href="#contact">Contact</a>
+      <a class="btn btn-solid btn-sm" href="https://streetdreamerhq.com/home/#audit" target="_blank" rel="noopener">Free Audit</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span>Air Force Veteran · Birmingham, AL</div>
+    <h1>What's sitting in <span class="accent">your voicemail?</span></h1>
+    <p class="sub">This is a live simulation, not a pitch. Move the sliders to your real numbers — and watch what missed calls, dead quotes, and unenrolled maintenance plans cost you every year.</p>
+    <div class="ctas" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a class="btn btn-solid" href="#simulator">Run the numbers</a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATOR -->
+<section class="section alt" id="simulator">
+  <div class="wrap">
+    <div class="eyebrow">Live simulation</div>
+    <h2>What the leak looks like</h2>
+    <p class="lede">Based on industry benchmarks for residential HVAC. Move any slider — the results update instantly.</p>
+
+    <div class="sim-grid">
+      <div class="sim-panel">
+        <div class="h">Your numbers</div>
+
+        <div class="field">
+          <div class="top">
+            <div>
+              <div class="label">After-hours calls you miss per week</div>
+              <div class="hint">The ones that ring out or hit voicemail</div>
+            </div>
+            <div class="val"><span id="v_missed">6</span> <small>/wk</small></div>
+          </div>
+          <input type="range" id="missed" min="0" max="40" step="1" value="6">
+          <div class="range-labels"><span>0</span><span>40</span></div>
+        </div>
+
+        <div class="field">
+          <div class="top">
+            <div>
+              <div class="label">Average revenue per booked job</div>
+              <div class="hint">Blend of service calls and installs</div>
+            </div>
+            <div class="val">$<span id="v_ticket">1,200</span></div>
+          </div>
+          <input type="range" id="ticket" min="150" max="15000" step="50" value="1200">
+          <div class="range-labels"><span>$150</span><span>$15K</span></div>
+        </div>
+
+        <div class="field">
+          <div class="top">
+            <div>
+              <div class="label">Quotes you send per month that die in silence</div>
+              <div class="hint">No follow-up happens — they just go cold</div>
+            </div>
+            <div class="val"><span id="v_quotes">25</span> <small>/mo</small></div>
+          </div>
+          <input type="range" id="quotes" min="0" max="200" step="1" value="25">
+          <div class="range-labels"><span>0</span><span>200</span></div>
+        </div>
+
+        <div class="field">
+          <div class="top">
+            <div>
+              <div class="label">Maintenance plans you could add per month</div>
+              <div class="hint">Tune-up memberships nobody is enrolling</div>
+            </div>
+            <div class="val"><span id="v_members">15</span> <small>/mo</small></div>
+          </div>
+          <input type="range" id="members" min="0" max="100" step="1" value="15">
+          <div class="range-labels"><span>0</span><span>100</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sim-panel" style="margin-bottom: 16px;">
+          <div class="h">What that costs you</div>
+          <div class="result-card">
+            <div class="k">Missed after-hours calls</div>
+            <div class="v" id="r_missed">$0</div>
+          </div>
+          <div class="result-card">
+            <div class="k">Quotes that die in silence</div>
+            <div class="v" id="r_quotes">$0</div>
+          </div>
+          <div class="result-card">
+            <div class="k">Maintenance plans never enrolled</div>
+            <div class="v" id="r_members">$0</div>
+          </div>
+          <div class="result-card total">
+            <div class="k">Total revenue leaking per year</div>
+            <div class="v" id="r_total">$0</div>
+          </div>
+          <div class="recover">
+            <div class="k">What one AI worker recovers</div>
+            <div class="v" id="r_recover">$0</div>
+            <div class="d">Conservative estimate based on industry results. The pilot proves it on your real numbers.</div>
+          </div>
+        </div>
+        <div class="disclaimer">Assumptions: 40% of missed emergency calls would have booked, 70% of un-followed quotes are lost to silence, maintenance plans average $30/mo. Your free audit replaces every assumption with your actual numbers.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>One hire that never calls in sick</h2>
+    <p class="lede">This isn't software you have to run. It's a worker that takes the work off your plate — starting the night it goes live.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="t">The call comes in</div>
+        <div class="d">2am, AC down, homeowner panicking. The phone rings — and the AI worker answers, not voicemail.</div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div class="t">It qualifies &amp; books</div>
+        <div class="d">Asks the right questions, checks the schedule, books the job. The tech shows up with context, ready to work.</div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="t">Quotes get chased</div>
+        <div class="d">Every quote is followed up until it closes or dies. No more 60–80% of quotes vanishing into silence.</div>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <div class="t">You get the report</div>
+        <div class="d">Morning summary: what was captured, booked, recovered. You run the business — it runs the phones.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band section alt">
+  <div class="wrap">
+    <h2>See it on your real numbers</h2>
+    <p>Thirty minutes. We map your actual call flow and show you exactly what's leaking — no obligation, no pitch.</p>
+    <a class="btn btn-solid" href="https://streetdreamerhq.com/home/#audit" target="_blank" rel="noopener">Book your free audit</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="eyebrow">Contact</div>
+    <h2>Let's find the leak in your week</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lede">One free audit. You'll see exactly where your time and money go — and what an AI worker could take off your plate.</p>
+        <div class="contact-list">
+          <div class="line"><span class="k">Name</span><span class="v">Samuel McKinney</span></div>
+          <div class="line"><span class="k">Company</span><span class="v">Street Dreamer LLC · Birmingham, AL</span></div>
+          <div class="line"><span class="k">Email</span><span class="v"><a href="mailto:samueljmckinney@gmail.com">samueljmckinney@gmail.com</a></span></div>
+          <div class="line"><span class="k">Website</span><span class="v"><a href="https://streetdreamerhq.com" target="_blank" rel="noopener">streetdreamerhq.com</a></span></div>
+          <div class="line"><span class="k">Audit</span><span class="v"><a href="https://streetdreamerhq.com/home/#audit" target="_blank" rel="noopener">Book a free audit</a></span></div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <img src="StreetDreamer_QR.png" alt="QR code to streetdreamerhq.com">
+        <div class="cap">Scan to visit streetdreamerhq.com</div>
+        <div style="margin-top:16px;"><a class="btn btn-solid" href="https://streetdreamerhq.com/home/#audit" target="_blank" rel="noopener">Free Audit</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>© 2026 Samuel McKinney · Street Dreamer LLC</span>
+    <span>Air Force Veteran · Birmingham, AL</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var fmt = function (n) {
+    return Math.round(n).toLocaleString("en-US");
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var update = function () {
+    var missed = parseInt($("missed").value, 10);
+    var ticket = parseInt($("ticket").value, 10);
+    var quotes = parseInt($("quotes").value, 10);
+    var members = parseInt($("members").value, 10);
+
+    $("v_missed").textContent = missed;
+    $("v_ticket").textContent = fmt(ticket);
+    $("v_quotes").textContent = quotes;
+    $("v_members").textContent = members;
+
+    var BOOK_RATE = 0.40;
+    var QUOTE_LOSS = 0.70;
+    var MEMBER_VALUE = 30 * 12;
+
+    var rMissed = missed * 52 * BOOK_RATE * ticket;
+    var rQuotes = quotes * 12 * QUOTE_LOSS * ticket;
+    var rMembers = members * 12 * MEMBER_VALUE;
+    var total = rMissed + rQuotes + rMembers;
+    var recover = total * 0.40;
+
+    $("r_missed").textContent = "$" + fmt(rMissed);
+    $("r_quotes").textContent = "$" + fmt(rQuotes);
+    $("r_members").textContent = "$" + fmt(rMembers);
+    $("r_total").textContent = "$" + fmt(total);
+    $("r_recover").textContent = "$" + fmt(recover) + " /yr";
+  };
+  ["missed", "ticket", "quotes", "members"].forEach(function (id) {
+    $(id).addEventListener("input", update);
+  });
+  update();
+})();
+</script>
+
+</body>
+</html>
